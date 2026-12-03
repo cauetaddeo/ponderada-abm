@@ -33,8 +33,14 @@ def codificacao_posicional(comprimento: int, d_modelo: int) -> torch.Tensor:
     para pos = 0, 1, ..., comprimento - 1 e i = 0, 1, ..., d_modelo/2 - 1.
     d_modelo é sempre par.
     """
-    # TODO: codificação de posição senoidal
-    raise NotImplementedError("TODO: codificação de posição senoidal")
+    posicoes = torch.arange(comprimento, dtype=torch.float32).unsqueeze(1)
+    dimensoes_pares = torch.arange(0, d_modelo, 2, dtype=torch.float32)
+    angulos = posicoes / (10000 ** (dimensoes_pares / d_modelo))
+
+    pe = torch.empty(comprimento, d_modelo, dtype=angulos.dtype)
+    pe[:, 0::2] = angulos.sin()
+    pe[:, 1::2] = angulos.cos()
+    return pe
 
 
 class AtencaoMultiCabeca(nn.Module):
@@ -66,8 +72,17 @@ class AtencaoMultiCabeca(nn.Module):
         #   3. notas = Q K^T / sqrt(d_cabeca)          -> (lote, n_cabecas, T, T)
         #   4. pesos = softmax das notas na última dimensão
         #   5. junte as cabeças de pesos @ V de volta em (lote, T, d_modelo) e aplique Wo
-        # TODO: atenção com várias cabeças
-        raise NotImplementedError("TODO: atenção com várias cabeças")
+        lote, comprimento, _ = x.shape
+        forma_cabecas = (lote, comprimento, self.n_cabecas, self.d_cabeca)
+        q = self.Wq(x).view(forma_cabecas).transpose(1, 2)
+        k = self.Wk(x).view(forma_cabecas).transpose(1, 2)
+        v = self.Wv(x).view(forma_cabecas).transpose(1, 2)
+
+        notas = (q @ k.transpose(-2, -1)) / math.sqrt(self.d_cabeca)
+        pesos = notas.softmax(dim=-1)
+        contexto = pesos @ v
+        contexto = contexto.transpose(1, 2).reshape(lote, comprimento, self.d_modelo)
+        return self.Wo(contexto), pesos
 
 
 class BlocoEncoder(nn.Module):
@@ -91,8 +106,10 @@ class BlocoEncoder(nn.Module):
         )
 
     def forward(self, x: torch.Tensor):
-        # TODO: bloco do encoder
-        raise NotImplementedError("TODO: bloco do encoder")
+        saida_atencao, pesos = self.atencao(self.norm1(x))
+        x = x + saida_atencao
+        x = x + self.ff(self.norm2(x))
+        return x, pesos
 
 
 class TransformerAbM(nn.Module):
