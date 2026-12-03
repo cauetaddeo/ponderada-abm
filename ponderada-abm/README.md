@@ -1,7 +1,7 @@
 # Ponderada: um Transformer para o abM
 
-**Nome:** (seu nome)
-**Matrícula:** (sua matrícula)
+- **Nome** — Caue Taddeo
+- **Matrícula** — A2025.1A.0265
 
 ## Como rodar os testes
 
