@@ -5,6 +5,8 @@
 
 O modelo lê uma sequência de `a`, `b` e `c` com um marcador `M` e prevê o símbolo que está duas posições antes do marcador.
 
+[Abrir o caderno com as respostas (PDF)](caderno.pdf)
+
 ## Como rodar os testes
 
 Na raiz do repositório, com o ambiente virtual ativo, rode os comandos abaixo.
